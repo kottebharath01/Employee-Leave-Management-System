@@ -32,7 +32,17 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "corsheaders",
     "rest_framework",
+    "departments",
+    "accounts",
+    "leaves",
+    "approvals",
+    "notifications",
+    "holidays",
 ]
+
+AUTH_USER_MODEL = "accounts.Employee"
+
+SEED_DEV_PASSWORD = env("SEED_DEV_PASSWORD", default="")
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
