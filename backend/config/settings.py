@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "approvals",
     "notifications",
     "holidays",
+    "core",
 ]
 
 AUTH_USER_MODEL = "accounts.Employee"
@@ -125,4 +126,6 @@ SIMPLE_JWT = {
         minutes=env.int("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", default=30)
     ),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ROTATE_REFRESH_TOKENS": False,
+    "BLACKLIST_AFTER_ROTATION": False,
 }
