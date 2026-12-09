@@ -11,13 +11,13 @@ order and lock the Employee row):
 """
 
 from django.db import transaction
-from django.db.models import Case, IntegerField, Sum, When
+from django.db.models import Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from accounts.models import Employee, EmployeeRole
+from accounts.models import Employee
 from approvals.models import ApprovalAction, ApprovalHistory
-from core.constants import OUT_OF_TEAM_APPROVER_ROLES
+from core.permissions import format_employee_name, resolve_designated_approver
 from leaves.models import LeaveBalance, LeaveRequest, LeaveStatus
 from leaves.services import (
     LeaveRuleError,
@@ -25,16 +25,12 @@ from leaves.services import (
     get_available_balance,
     validate_leave_request,
 )
+from notifications.services import notify_leave_cancelled, notify_leave_submitted
 
 
 def get_current_date():
     """Return today's local date in the configured project time zone."""
     return timezone.localdate()
-
-
-def format_employee_name(employee):
-    """Return 'First Last' display name for an employee instance."""
-    return f"{employee.first_name} {employee.last_name}"
 
 
 def _lock_balance(employee, leave_type, year):
@@ -50,35 +46,10 @@ def _lock_balance(employee, leave_type, year):
 
 def get_preview_approver(employee):
     """Return expected approver full name (active manager or HR Director/Admin) or None."""
-    if employee.manager_id is not None:
-        manager = (
-            Employee.objects.filter(pk=employee.manager_id, is_active=True)
-            .only("first_name", "last_name")
-            .first()
-        )
-        if manager is not None:
-            return format_employee_name(manager)
-
-    fallback = (
-        Employee.objects.filter(
-            is_active=True,
-            role__in=OUT_OF_TEAM_APPROVER_ROLES,
-        )
-        .exclude(pk=employee.pk)
-        .annotate(
-            role_priority=Case(
-                When(role=EmployeeRole.HR_DIRECTOR, then=0),
-                default=1,
-                output_field=IntegerField(),
-            )
-        )
-        .only("first_name", "last_name")
-        .order_by("role_priority", "id")
-        .first()
-    )
-    if fallback is None:
+    approver = resolve_designated_approver(employee)
+    if approver is None:
         return None
-    return format_employee_name(fallback)
+    return format_employee_name(approver)
 
 
 def get_my_leave_requests_queryset(employee, status_filter=None, include_history=False):
@@ -169,7 +140,7 @@ def create_leave_request(
             reason=reason,
             status=LeaveStatus.PENDING,
         )
-        # TODO(Phase 6): notify assigned approver about the new Pending leave request.
+        notify_leave_submitted(leave_request)
 
     return get_my_leave_requests_queryset(employee).get(pk=leave_request.pk)
 
@@ -227,7 +198,7 @@ def cancel_leave_request(employee, request_id, comment="", today=None):
             action=ApprovalAction.CANCELLED,
             comment=comment,
         )
-        # TODO(Phase 6): notify assigned approver that the leave request was cancelled.
+        notify_leave_cancelled(leave_request)
 
     return get_my_leave_requests_queryset(employee, include_history=True).get(
         pk=leave_request.pk

@@ -10,6 +10,7 @@ from core.constants import OUT_OF_TEAM_APPROVER_ROLES
 from leaves import request_services
 from leaves.models import LeaveBalance, LeaveRequest, LeaveStatus
 from leaves.services import LeaveRuleError, validate_leave_request
+from notifications.services import notify_leave_decision
 
 ERR_OWN_REQUEST = "You cannot approve or reject your own leave request."
 
@@ -150,7 +151,7 @@ def approve_leave_request(approver, request_id, comment="", today=None):
         _record_decision_history(
             leave_request, approver, ApprovalAction.APPROVED, comment
         )
-        # TODO(Phase 6): notify applicant that the leave request was approved.
+        notify_leave_decision(leave_request, approver, approved=True)
 
     return _detail_request(leave_request.pk)
 
@@ -174,6 +175,6 @@ def reject_leave_request(approver, request_id, comment):
         _record_decision_history(
             leave_request, approver, ApprovalAction.REJECTED, comment
         )
-        # TODO(Phase 6): notify applicant that the leave request was rejected.
+        notify_leave_decision(leave_request, approver, approved=False)
 
     return _detail_request(leave_request.pk)
