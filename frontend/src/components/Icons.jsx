@@ -85,3 +85,27 @@ export function LogoutIcon({ className }) {
     </BaseSvg>
   );
 }
+
+export function CloseIcon({ className }) {
+  return (
+    <BaseSvg className={className}>
+      <path d="M18 6L6 18M6 6l12 12" />
+    </BaseSvg>
+  );
+}
+
+export function ChevronLeftIcon({ className }) {
+  return (
+    <BaseSvg className={className}>
+      <path d="M15 18l-6-6 6-6" />
+    </BaseSvg>
+  );
+}
+
+export function ChevronRightIcon({ className }) {
+  return (
+    <BaseSvg className={className}>
+      <path d="M9 18l6-6-6-6" />
+    </BaseSvg>
+  );
+}
