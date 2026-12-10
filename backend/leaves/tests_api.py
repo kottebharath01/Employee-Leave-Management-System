@@ -12,6 +12,7 @@ from approvals.models import ApprovalAction, ApprovalHistory
 from departments.models import Department
 from holidays.models import Holiday
 from leaves.models import LeaveBalance, LeaveRequest, LeaveStatus, LeaveType
+from notifications.models import Notification
 
 TEST_PASSWORD = "throwaway-test-password-123"
 
@@ -999,22 +1000,59 @@ class LeaveRequestAPITests(APITestCase):
             self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_cancel_other_employee_request_404_keeps_status_unchanged(self):
-        other_req = LeaveRequest.objects.create(
+        other_balance = LeaveBalance.objects.create(
+            employee=self.other_employee,
+            leave_type=self.paid,
+            year=2026,
+            total_days=20,
+            used_days=5,
+        )
+        other_pending = LeaveRequest.objects.create(
             employee=self.other_employee,
             leave_type=self.paid,
             start_date=MON_DEC_07,
             end_date=TUE_DEC_08,
             total_days=2,
-            reason="Peer request",
+            reason="Peer pending request",
             status=LeaveStatus.PENDING,
         )
+        # Future start date (Wed-Thu) relative to Mon 2026-12-07 proves 404 is owner isolation.
+        other_approved = LeaveRequest.objects.create(
+            employee=self.other_employee,
+            leave_type=self.paid,
+            start_date=WED_DEC_09,
+            end_date=THU_DEC_10,
+            total_days=2,
+            reason="Peer future approved request",
+            status=LeaveStatus.APPROVED,
+        )
+        other_used_before = other_balance.used_days
+        caller_used_before = self.paid_balance.used_days
+        history_before = ApprovalHistory.objects.count()
+        notifications_before = Notification.objects.count()
+
         self.client.force_authenticate(user=self.employee)
         with patch("leaves.request_services.get_current_date", return_value=MON_DEC_07):
-            res = self.client.post(self._cancel_url(other_req.pk), format="json")
+            pending_res = self.client.post(
+                self._cancel_url(other_pending.pk), format="json"
+            )
+            approved_res = self.client.post(
+                self._cancel_url(other_approved.pk), format="json"
+            )
 
-        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
-        other_req.refresh_from_db()
-        self.assertEqual(other_req.status, LeaveStatus.PENDING)
+        self.assertEqual(pending_res.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(approved_res.status_code, status.HTTP_404_NOT_FOUND)
+
+        other_pending.refresh_from_db()
+        other_approved.refresh_from_db()
+        other_balance.refresh_from_db()
+        self.paid_balance.refresh_from_db()
+        self.assertEqual(other_pending.status, LeaveStatus.PENDING)
+        self.assertEqual(other_approved.status, LeaveStatus.APPROVED)
+        self.assertEqual(other_balance.used_days, other_used_before)
+        self.assertEqual(self.paid_balance.used_days, caller_used_before)
+        self.assertEqual(ApprovalHistory.objects.count(), history_before)
+        self.assertEqual(Notification.objects.count(), notifications_before)
 
     def test_preview_unknown_leave_type_400_and_before_after_count_unchanged(self):
         before_count = LeaveRequest.objects.count()
