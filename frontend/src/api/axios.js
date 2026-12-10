@@ -105,7 +105,11 @@ apiClient.interceptors.response.use(
       return apiClient(originalRequest);
     } catch (refreshError) {
       flushQueue(refreshError, null);
-      triggerUnauthorized();
+      const refreshStatus = refreshError.response?.status;
+      // Preserve tokens on network/5xx refresh drops; clear only on rejected auth.
+      if (refreshStatus === 401 || refreshStatus === 403) {
+        triggerUnauthorized();
+      }
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;
