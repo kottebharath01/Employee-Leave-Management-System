@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getLeaveRequests } from '../api/leavesApi';
 import CancelLeaveModal from '../components/CancelLeaveModal';
 import {
@@ -38,6 +38,11 @@ function canCancelRequest(leaveRequest) {
 }
 
 export default function MyLeavesPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [successMessage, setSuccessMessage] = useState(
+    () => location.state?.createdMessage || ''
+  );
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
   const [reloadTick, setReloadTick] = useState(0);
@@ -51,6 +56,14 @@ export default function MyLeavesPage() {
   });
   const [detailRequestId, setDetailRequestId] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
+
+  useEffect(() => {
+    if (!location.state?.createdMessage) {
+      return;
+    }
+    // Initial useState already copied createdMessage into state before clearing router state.
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -114,6 +127,22 @@ export default function MyLeavesPage() {
           Track all your leave requests.
         </p>
       </div>
+
+      {successMessage && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-xl bg-status-approved-bg px-4 py-3 text-sm text-status-approved-text"
+        >
+          <span>{successMessage}</span>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage('')}
+            className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium underline hover:no-underline cursor-pointer shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="w-full sm:w-52">

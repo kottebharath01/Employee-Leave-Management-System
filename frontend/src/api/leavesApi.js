@@ -42,6 +42,16 @@ export async function getLeaveTypes() {
   return data;
 }
 
+export async function previewLeaveRequest(payload) {
+  const { data } = await apiClient.post('/leaves/requests/preview/', payload);
+  return data;
+}
+
+export async function createLeaveRequest(payload) {
+  const { data } = await apiClient.post('/leaves/requests/', payload);
+  return data;
+}
+
 export async function getPendingApprovals({ page, pageSize } = {}) {
   const params = {};
   if (page) {
