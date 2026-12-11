@@ -8,6 +8,7 @@ import {
   LogoutIcon,
   PlusIcon,
 } from './Icons';
+import NotificationBell from './NotificationBell';
 
 const BRAND_NAME = 'LeaveFlow';
 
@@ -90,7 +91,7 @@ export default function AppLayout() {
         </div>
 
         <nav
-          className="mt-8 flex-1 flex flex-col items-center gap-2 w-full px-3"
+          className="mt-20 flex-1 flex flex-col items-center gap-2 w-full px-3"
           aria-label="Tablet navigation"
         >
           {visibleItems.map(({ to, label, icon: Icon, end }) => (
@@ -122,21 +123,23 @@ export default function AppLayout() {
         </div>
       </aside>
 
-      {/* Mobile compact header (< 768px, inferred) */}
-      <header className="md:hidden sticky top-0 z-20 bg-white border-b border-slate-200 px-4 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-primary font-semibold text-base">
+      {/* Mobile compact header (< 768px, inferred); collapses on md+ so only the single bell shows */}
+      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 h-14 flex items-center justify-between md:h-0 md:p-0 md:border-0 md:bg-transparent md:overflow-visible md:pointer-events-none">
+        <div className="md:hidden flex items-center gap-2 text-primary font-semibold text-base">
           <BrandLogoIcon className="w-5 h-5" />
           <span>{BRAND_NAME}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-600 max-w-28 truncate">
+        <div className="flex items-center gap-1.5">
+          {/* Fixed above sidebar (z-auto) and mobile bars (z-20), below modals (z-40) on md+. */}
+          <NotificationBell className="pointer-events-auto md:fixed md:top-[76px] md:left-[18px] md:z-30 lg:top-4 lg:left-[180px]" />
+          <span className="md:hidden text-xs text-slate-600 max-w-20 truncate">
             {fullName}
           </span>
           <button
             type="button"
             onClick={logout}
             aria-label="Sign out"
-            className="h-11 px-2.5 flex items-center gap-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="md:hidden h-11 px-2.5 flex items-center gap-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <LogoutIcon className="w-4 h-4" />
             <span>Sign out</span>
