@@ -34,7 +34,11 @@ psql --version
 
 ## 2. Get the Code and Folder Layout
 
-No public remote repository is configured. Copy the project folder to your machine, or clone it from your own repository, then enter the project root:
+Clone the repository from GitHub (or copy the project folder to your machine), then enter the project root:
+
+```powershell
+git clone https://github.com/kottebharath01/Employee-Leave-Management-System.git
+```
 
 ```powershell
 Set-Location D:\Employee-Leave-Management-System
