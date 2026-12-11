@@ -205,11 +205,13 @@ class AuthenticationTests(TestCase):
         res_ok = self.client.post(REFRESH_URL, {"refresh": str(refresh)}, format="json")
         self.assertEqual(res_ok.status_code, status.HTTP_200_OK)
         self.assertIn("access", res_ok.data)
+        self.assertNotIn("refresh", res_ok.data)
 
         res_bad = self.client.post(
             REFRESH_URL, {"refresh": "invalid.token.value"}, format="json"
         )
         self.assertEqual(res_bad.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(res_bad.data["code"], "token_not_valid")
 
     def test_refresh_for_deactivated_user_returns_401(self):
         refresh = RefreshToken.for_user(self.employee)
@@ -219,6 +221,9 @@ class AuthenticationTests(TestCase):
             REFRESH_URL, {"refresh": str(refresh)}, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(
+            response.data["detail"], "No active account found for the given token."
+        )
 
     def test_refresh_for_deleted_user_returns_401_not_500(self):
         refresh = RefreshToken.for_user(self.employee)
@@ -227,6 +232,7 @@ class AuthenticationTests(TestCase):
             REFRESH_URL, {"refresh": str(refresh)}, format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.data["detail"], "Invalid or expired refresh token.")
 
     def test_me_flags_for_all_11_roles_hierarchy(self):
         ceo = Employee.objects.create_user(

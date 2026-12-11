@@ -2,9 +2,8 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
-from rest_framework_simplejwt.settings import api_settings
 
-from accounts.services import authenticate_employee, ensure_active_employee_exists
+from accounts.services import authenticate_employee
 
 Employee = get_user_model()
 
@@ -26,18 +25,18 @@ class LoginSerializer(serializers.Serializer):
 
 
 class ActiveTokenRefreshSerializer(TokenRefreshSerializer):
-    """Ensure refresh fails with 401 if the employee was deleted or deactivated."""
+    """Ensure refresh fails with 401 if the employee was deleted or deactivated.
+
+    Inactive users are rejected by SimpleJWT itself, which relies on its default
+    CHECK_USER_IS_ACTIVE / USER_AUTHENTICATION_RULE. Deleted users raise
+    Employee.DoesNotExist, which is mapped to 401 here.
+    """
 
     def validate(self, attrs):
         try:
-            data = super().validate(attrs)
+            return super().validate(attrs)
         except Employee.DoesNotExist as exc:
             raise AuthenticationFailed("Invalid or expired refresh token.") from exc
-
-        token = self.token_class(attrs["refresh"])
-        user_id = token.get(api_settings.USER_ID_CLAIM)
-        ensure_active_employee_exists(user_id)
-        return data
 
 
 class ManagerSummarySerializer(serializers.Serializer):

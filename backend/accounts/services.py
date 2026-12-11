@@ -15,14 +15,6 @@ def authenticate_employee(request, email, password):
     return user
 
 
-def ensure_active_employee_exists(user_id):
-    """Return active employee for refresh token validation or raise 401."""
-    employee = Employee.objects.filter(pk=user_id, is_active=True).first()
-    if employee is None:
-        raise AuthenticationFailed("Invalid or expired refresh token.")
-    return employee
-
-
 def issue_tokens_for_employee(employee):
     """Create JWT access and refresh token pair for an authenticated employee."""
     refresh = RefreshToken.for_user(employee)
