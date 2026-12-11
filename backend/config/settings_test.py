@@ -23,6 +23,7 @@ if "test" not in _args or any(cmd in _args for cmd in _BLOCKED_COMMANDS):
         "config.settings_test can only be used when running 'manage.py test'."
     )
 
+# MD5 is fast and cryptographically weak, so it is for tests only and never for real use.
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.MD5PasswordHasher",
 ]
