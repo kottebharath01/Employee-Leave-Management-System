@@ -63,3 +63,17 @@ export async function getPendingApprovals({ page, pageSize } = {}) {
   const { data } = await apiClient.get('/approvals/pending/', { params });
   return data;
 }
+
+export async function approveLeaveRequest(requestId, comment = '') {
+  const { data } = await apiClient.post(`/approvals/${requestId}/approve/`, {
+    comment,
+  });
+  return data;
+}
+
+export async function rejectLeaveRequest(requestId, comment) {
+  const { data } = await apiClient.post(`/approvals/${requestId}/reject/`, {
+    comment,
+  });
+  return data;
+}
