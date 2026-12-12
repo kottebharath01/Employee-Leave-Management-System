@@ -11,9 +11,9 @@ import PaginationControls from '../components/PaginationControls';
 import StatusBadge from '../components/StatusBadge';
 import { getApiErrorMessage } from '../utils/apiError';
 import {
-  formatDate,
   formatDateRange,
   formatDayCount,
+  formatTimestampDate,
 } from '../utils/dateFormat';
 
 const PAGE_SIZE = 10;
@@ -106,7 +106,7 @@ function ApprovalsTable({ requests, onDecision }) {
                 {req.reason}
               </td>
               <td className="py-4 px-4 text-slate-600 whitespace-nowrap">
-                {formatDate(req.created_at)}
+                {formatTimestampDate(req.created_at)}
               </td>
               <td className="py-4 px-4 whitespace-nowrap">
                 <StatusBadge status={req.status} />
@@ -156,7 +156,7 @@ function ApprovalsCardList({ requests, onDecision }) {
                 {formatDayCount(req.total_days)}
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
-                Submitted {formatDate(req.created_at)}
+                Submitted {formatTimestampDate(req.created_at)}
               </p>
             </div>
             <StatusBadge status={req.status} />

@@ -30,9 +30,20 @@ const ISO_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   timeZone: TIME_ZONE_KOLKATA,
 });
 
+function toValidDate(dateInput) {
+  if (!dateInput) {
+    return null;
+  }
+  const date = new Date(dateInput);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 function parseDateOnly(dateStr) {
+  if (!dateStr) {
+    return null;
+  }
   // Anchor YYYY-MM-DD at noon UTC so Asia/Kolkata stays on the exact calendar date.
-  return new Date(`${dateStr}T12:00:00Z`);
+  return toValidDate(`${dateStr}T12:00:00Z`);
 }
 
 export function getTodayKolkata() {
@@ -55,30 +66,33 @@ export function isBeforeStartDate(startDateStr) {
 }
 
 export function formatDate(dateStr) {
-  if (!dateStr) {
-    return '';
-  }
-  return FULL_DATE_FORMATTER.format(parseDateOnly(dateStr));
+  const date = parseDateOnly(dateStr);
+  return date ? FULL_DATE_FORMATTER.format(date) : '';
 }
 
 export function formatDateRange(startDateStr, endDateStr) {
-  if (!startDateStr) {
+  const startDate = parseDateOnly(startDateStr);
+  if (!startDate) {
     return '';
   }
-  if (!endDateStr || startDateStr === endDateStr) {
-    return formatDate(startDateStr);
+  const endDate = parseDateOnly(endDateStr);
+  if (!endDate || startDateStr === endDateStr) {
+    return FULL_DATE_FORMATTER.format(startDate);
   }
   if (startDateStr.slice(0, 4) === endDateStr.slice(0, 4)) {
-    return `${MONTH_SHORT_FORMATTER.format(parseDateOnly(startDateStr))} - ${formatDate(endDateStr)}`;
+    return `${MONTH_SHORT_FORMATTER.format(startDate)} - ${FULL_DATE_FORMATTER.format(endDate)}`;
   }
-  return `${formatDate(startDateStr)} - ${formatDate(endDateStr)}`;
+  return `${FULL_DATE_FORMATTER.format(startDate)} - ${FULL_DATE_FORMATTER.format(endDate)}`;
+}
+
+export function formatTimestampDate(isoDateTimeStr) {
+  const date = toValidDate(isoDateTimeStr);
+  return date ? FULL_DATE_FORMATTER.format(date) : '';
 }
 
 export function formatDateTime(isoDateTimeStr) {
-  if (!isoDateTimeStr) {
-    return '';
-  }
-  return DATE_TIME_FORMATTER.format(new Date(isoDateTimeStr));
+  const date = toValidDate(isoDateTimeStr);
+  return date ? DATE_TIME_FORMATTER.format(date) : '';
 }
 
 export function formatDayCount(days) {

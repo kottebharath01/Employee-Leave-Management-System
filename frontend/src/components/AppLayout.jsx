@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import ErrorBoundary from './ErrorBoundary';
 import {
   ApprovalsIcon,
   BrandLogoIcon,
@@ -149,7 +150,9 @@ export default function AppLayout() {
 
       <main className="md:pl-20 lg:pl-60 min-h-screen">
         <div className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
-          <Outlet />
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </main>
 
