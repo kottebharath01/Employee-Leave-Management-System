@@ -145,7 +145,6 @@ Follow the step-by-step Windows PowerShell instructions in [RUNNING.md](RUNNING.
 
 ### Planned Follow-Up Chores (After Phase 9)
 - `chore-shared-modal-hook` — Extract shared focus-trap / scroll-lock modal hook for [CancelLeaveModal.jsx](frontend/src/components/CancelLeaveModal.jsx) and [ApprovalDecisionModal.jsx](frontend/src/components/ApprovalDecisionModal.jsx).
-- `chore-refresh-active-check` — Simplify [ActiveTokenRefreshSerializer](backend/accounts/serializers.py) by removing the duplicate `ensure_active_employee_exists` query while keeping `Employee.DoesNotExist` handling.
 
 ### Version 2 Backlog
 - Leave type deactivation (`is_active` support on `LeaveType`).
