@@ -133,7 +133,6 @@ Follow the step-by-step Windows PowerShell instructions in [RUNNING.md](RUNNING.
 
 - **My Leaves status filter only:** `My Leaves` filters by `?status=` (`My Leaves.png` shows a type filter that the Version 1 backend does not expose).
 - **Notification click marks read only:** `NotificationSerializer` returns `id`, `leave_request`, `message`, `is_read`, and `created_at` with no route/type field, so clicking a notification marks it read without guessing navigation.
-- **Notification `9+` badge & Phase 8c page-2 bounce unverified in browser:** Logic exists in code (`unreadCount > 9 ? '9+' : count` and page decrement when page > 1 returns empty), while manual browser tests for those two specific edge cases were skipped.
 - **Per-IP login throttle:** Uses DRF default in-memory cache and throttles by IP (`5/minute`).
 - **Circular designated-approver deadlock:** Simultaneous submits by mutually designated approvers (e.g., `EMP001` CEO and `EMP007` HR Director) can rarely trigger a PostgreSQL FK deadlock (`500`), mitigated in the UI by preserving form inputs and advising retry.
 - **Client-side token storage:** JWT tokens live in browser `sessionStorage` for Version 1 (requires strict XSS hygiene).
