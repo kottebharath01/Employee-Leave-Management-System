@@ -189,6 +189,8 @@ npm run dev
 
 ## 12. Demo Logins
 
+These accounts exist only in a local database created with `seed_dev_data`. They are not available on the live demo.
+
 All 11 seeded accounts from `backend\accounts\management\commands\seed_dev_data.py` share **the SEED_DEV_PASSWORD value** configured in your `backend\.env`:
 
 | Code | Email | Name | Role | Department | Manager | Password |

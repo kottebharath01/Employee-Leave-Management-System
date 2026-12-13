@@ -4,6 +4,16 @@ Internal full-stack web application for submitting leave requests, tracking annu
 
 ---
 
+## Live Demo
+
+- **Frontend (Vercel):** https://employee-leave-management-system-fj.vercel.app
+- **Backend API (Render):** https://employee-leave-management-system-1-yse6.onrender.com/api/v1/
+- **Database:** Neon PostgreSQL
+
+The live demo has no seeded demo employees. Accounts are created by an admin in Django Admin (`/admin/`). The demo logins in [RUNNING.md](RUNNING.md) work only on a local setup. The free-tier backend sleeps when idle, so the first request after a pause can take up to a minute.
+
+---
+
 ## Features by Role
 
 - **All Active Employees (`Employee`, `Team Lead`, `Manager`, `Senior Manager`, `Director`, `CEO`, `HR Associate`, `HR Executive`, `HR Manager`, `HR Director`, `Admin`):**
@@ -121,11 +131,28 @@ Follow the step-by-step Windows PowerShell instructions in [RUNNING.md](RUNNING.
 
 ## Before Deployment
 
-- Replace `SEED_DEV_PASSWORD` and `DJANGO_SECRET_KEY` in `backend\.env` with strong production secrets, and rebuild or reset any seeded account passwords.
-- Set `DJANGO_DEBUG=False` and configure `DJANGO_ALLOWED_HOSTS` in `backend\.env`.
-- Update `CORS_ALLOWED_ORIGINS` in `backend\config\settings.py` to your production frontend origin(s).
-- Configure a shared cache backend for DRF `ScopedRateThrottle` so multi-worker `5/minute` login throttling enforces limits consistently across workers.
-- Plan PostgreSQL migration to Neon (or your managed production Postgres instance) as a separate deployment task.
+- [x] **Done:** Replace dev/placeholder secrets with strong production secrets (`DJANGO_SECRET_KEY` configured in Render env; dev `SEED_DEV_PASSWORD` rotated locally and unused in production).
+- [x] **Done:** Set `DJANGO_DEBUG=False` and configure `DJANGO_ALLOWED_HOSTS` via environment variables.
+- [x] **Done:** Make CORS and CSRF origins env-driven (`DJANGO_CORS_ALLOWED_ORIGINS` and `DJANGO_CSRF_TRUSTED_ORIGINS` configured for Vercel and Render).
+- [x] **Done:** Provision managed Neon PostgreSQL (`DATABASE_URL` with `sslmode=require`) and seed reference data.
+- [ ] **Open:** Configure a shared cache backend for DRF `ScopedRateThrottle` so multi-worker `5/minute` login throttling enforces limits consistently across workers (currently mitigated by running Gunicorn with a single worker).
+
+---
+
+## Deployment
+
+| Service | Configuration & Environment Variable Names |
+| --- | --- |
+| **Render** (Backend API) | Root directory: `backend`<br>Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput`<br>Start command: `gunicorn config.wsgi:application --workers 1 --threads 4 --bind 0.0.0.0:$PORT`<br>Health check path: `/api/v1/`<br>Env vars: `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_CORS_ALLOWED_ORIGINS`, `PYTHON_VERSION`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` |
+| **Vercel** (Frontend SPA) | Root directory: `frontend`, Vite preset<br>Env var: `VITE_API_URL` (baked in at build time; redeploy after changing) |
+| **Neon** (PostgreSQL) | Direct (non-pooled) connection string with `sslmode=require` |
+
+### Operations Notes
+
+- Do not run `seed_dev_data` or `reset_dev_passwords` in production (both refuse to run when `DEBUG` is `False`).
+- First-time production setup: run `migrate`, `seed_reference_data`, `createsuperuser`, and `ensure_leave_balances` from a local shell with `DATABASE_URL` temporarily set to the Neon connection string, then clear `DATABASE_URL` afterward.
+- Each January, and after adding new employees in `/admin/`, run `ensure_leave_balances` (balances are tracked per year and are not created automatically).
+- Login throttling uses per-process memory, so Gunicorn runs a single worker; configuring a shared cache is a Version 2 item.
 
 ---
 
