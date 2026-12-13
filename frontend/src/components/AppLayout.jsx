@@ -40,7 +40,6 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-page text-slate-900">
-      {/* Laptop full sidebar (>= 1024px) */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 px-4 py-6">
         <div className="flex items-center gap-2.5 px-2 text-primary font-semibold text-lg">
           <BrandLogoIcon className="w-5 h-5" />

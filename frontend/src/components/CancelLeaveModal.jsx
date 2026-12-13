@@ -18,12 +18,11 @@ export default function CancelLeaveModal({
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const onCloseRef = useRef(onClose);
-  const submittingRef = useRef(submitting);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     onCloseRef.current = onClose;
-    submittingRef.current = submitting;
-  }, [onClose, submitting]);
+  }, [onClose]);
 
   useEffect(() => {
     // Capture trigger focus and lock scroll on mount only so re-renders never reset them.
@@ -72,10 +71,11 @@ export default function CancelLeaveModal({
 
   async function handleConfirm(event) {
     event.preventDefault();
-    if (submitting) {
+    if (submittingRef.current) {
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     setErrorMessage('');
     try {
@@ -83,6 +83,7 @@ export default function CancelLeaveModal({
       onCancelled();
     } catch (error) {
       setErrorMessage(getApiErrorMessage(error));
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }

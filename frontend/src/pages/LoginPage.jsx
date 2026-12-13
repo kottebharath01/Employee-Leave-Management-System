@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BrandLogoIcon, EyeIcon, EyeOffIcon } from '../components/Icons';
 import { useAuth } from '../context/AuthContext';
@@ -38,9 +38,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const submittingRef = useRef(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (submittingRef.current) {
+      return;
+    }
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !isValidEmailFormat(trimmedEmail)) {
       setErrorMessage(ERR_INVALID_EMAIL);
@@ -52,6 +56,7 @@ export default function LoginPage() {
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     setErrorMessage('');
     try {
@@ -60,7 +65,8 @@ export default function LoginPage() {
     } catch (error) {
       setErrorMessage(getLoginErrorMessage(error));
       setPassword('');
-    } finally {
+      // Release the lock only on failure so a successful login stays locked until redirect.
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }

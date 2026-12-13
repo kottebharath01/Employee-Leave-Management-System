@@ -166,7 +166,7 @@ export default function LeaveRequestDetailModal({ requestId, onClose }) {
               <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                 Reason
               </p>
-              <p className="mt-1 text-slate-800 whitespace-pre-wrap">
+              <p className="mt-1 text-slate-800 whitespace-pre-wrap break-words">
                 {detail.reason}
               </p>
             </div>
@@ -193,7 +193,9 @@ export default function LeaveRequestDetailModal({ requestId, onClose }) {
                         </span>
                       </div>
                       {entry.comment && (
-                        <p className="text-slate-600">{entry.comment}</p>
+                        <p className="text-slate-600 whitespace-pre-wrap break-words">
+                          {entry.comment}
+                        </p>
                       )}
                     </li>
                   ))}

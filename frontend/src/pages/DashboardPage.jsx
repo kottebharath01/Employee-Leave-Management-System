@@ -160,7 +160,7 @@ export default function DashboardPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 break-words">
             Welcome back, {fullName}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
@@ -300,7 +300,7 @@ export default function DashboardPage() {
                       className="py-3 flex flex-wrap items-center justify-between gap-3 text-sm"
                     >
                       <div>
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-slate-900 break-words">
                           {req.employee.name}
                         </p>
                         <p className="text-xs text-slate-600">

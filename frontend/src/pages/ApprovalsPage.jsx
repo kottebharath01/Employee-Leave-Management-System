@@ -45,7 +45,7 @@ const BANNER_STYLES = {
 };
 
 function formatEmployeeLabel(employee) {
-  return `${employee.first_name} ${employee.last_name} (${employee.employee_code})`;
+  return `${employee.name} (${employee.employee_code})`;
 }
 
 function StatusBanner({ banner, onDismiss }) {
@@ -91,7 +91,9 @@ function ApprovalsTable({ requests, onDecision }) {
           {requests.map((req) => (
             <tr key={req.id} className="hover:bg-slate-50/70 align-top">
               <td className="py-4 px-6 font-medium text-slate-900">
-                <p>{formatEmployeeLabel(req.employee)}</p>
+                <p className="break-words">
+                  {formatEmployeeLabel(req.employee)}
+                </p>
               </td>
               <td className="py-4 px-4 text-slate-700 whitespace-nowrap">
                 {req.leave_type.name} Leave
@@ -146,8 +148,8 @@ function ApprovalsCardList({ requests, onDecision }) {
           className="bg-white rounded-card border border-slate-200 p-4 space-y-3"
         >
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-slate-900">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 break-words">
                 {formatEmployeeLabel(req.employee)}
               </p>
               <p className="text-xs text-slate-600 mt-0.5">

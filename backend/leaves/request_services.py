@@ -1,7 +1,6 @@
 """Transactional workflows and preview queries for employee leave requests.
 
-Lock acquisition order across write workflows (Phase 5 must follow the same
-order and lock the Employee row):
+Lock acquisition order across write workflows:
     Employee -> LeaveRequest -> LeaveBalance
 - create_leave_request locks Employee, then LeaveBalance (if tracked), then
   inserts LeaveRequest.

@@ -211,7 +211,6 @@ export default function MyLeavesPage() {
 
       {!state.loading && !state.errorMessage && state.results.length > 0 && (
         <>
-          {/* Tablet and desktop table */}
           <div className="hidden md:block bg-white rounded-card border border-slate-200 overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
